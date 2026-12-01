@@ -1,0 +1,31 @@
+# Python byte-compiled / caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Environment variables
+.env
+
+# SQLite runtime database (auto-generated on startup)
+instance/*.db
+instance/*.sqlite
+
+# Generated PDF reports & user uploads
+reports/*.pdf
+static/uploads/*
+!static/uploads/.gitkeep
+!reports/.gitkeep
+!instance/.gitkeep
+
+# IDE & OS files
+.vscode/
+.idea/
+*.log
+.DS_Store
+Thumbs.db

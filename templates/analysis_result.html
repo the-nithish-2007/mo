@@ -1,0 +1,418 @@
+{% extends "base.html" %}
+
+{% block title %}Analysis Result - {{ product.product_name }} | EcoCycle AI{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Top Action Navigation Breadcrumb -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-1">
+                    <li class="breadcrumb-item"><a href="{{ url_for('user.dashboard') }}" class="text-success">Dashboard</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url_for('products.my_products') }}" class="text-success">My Products</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">{{ product.product_name }}</li>
+                </ol>
+            </nav>
+            <h3 class="fw-bold mb-0">Product Life-Cycle Analysis & Decision Report</h3>
+        </div>
+        <div class="d-flex gap-2 mt-3 mt-md-0">
+            <a href="{{ url_for('reports.download_report', product_id=product.id) }}" class="btn btn-eco-primary shadow-sm">
+                <i class="bi bi-file-earmark-pdf-fill me-1"></i> Download PDF Report
+            </a>
+            <a href="{{ url_for('products.analyze') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-plus-circle me-1"></i> Analyze Another Product
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Classification Result Banner -->
+    <div class="card card-modern p-4 p-md-5 border-0 shadow-md mb-4" style="background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%); border-left: 6px solid var(--eco-green) !important;">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <span class="brand-icon" style="width: 52px; height: 52px; font-size: 1.6rem;">
+                        <i class="bi {{ category_icon }}"></i>
+                    </span>
+                    <div>
+                        <span class="badge bg-light text-muted border text-uppercase small">{{ product.category }} &bull; Age: {{ product.age }} Yrs</span>
+                        <h2 class="fw-bold text-dark mb-0 mt-1">{{ product.product_name }}</h2>
+                    </div>
+                </div>
+                
+                <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+                    <span class="text-muted small fw-semibold">PRIMARY SVM CLASSIFICATION:</span>
+                    {% if prediction.predicted_class == 'Resalable' %}
+                    <span class="badge badge-resalable px-4 py-2 fs-5"><i class="bi bi-tag-fill me-1"></i> RESALABLE</span>
+                    {% elif prediction.predicted_class == 'Reusable' %}
+                    <span class="badge badge-reusable px-4 py-2 fs-5"><i class="bi bi-arrow-repeat me-1"></i> REUSABLE</span>
+                    {% elif prediction.predicted_class == 'Repairable' %}
+                    <span class="badge badge-repairable px-4 py-2 fs-5"><i class="bi bi-tools me-1"></i> REPAIRABLE</span>
+                    {% else %}
+                    <span class="badge badge-recyclable px-4 py-2 fs-5"><i class="bi bi-recycle me-1"></i> RECYCLABLE</span>
+                    {% endif %}
+                </div>
+                
+                <p class="text-secondary leading-relaxed mb-0">
+                    {{ recommendations.get('summary', 'Optimal circular pathway determined by multi-class Support Vector Machine inference.') }}
+                </p>
+            </div>
+
+            <!-- Quantitative SVM Decision Score & Probability Distinction -->
+            <div class="col-lg-4">
+                <div class="p-4 rounded-3 border bg-white shadow-sm">
+                    <div class="text-uppercase small fw-bold text-muted mb-2 text-center" style="letter-spacing: 0.05em;">
+                        SVM Mathematical Confidence
+                    </div>
+                    
+                    <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+                        <div>
+                            <div class="small fw-bold text-dark">Calibrated Probability</div>
+                            <small class="text-muted">Platt Sigmoid Scaling</small>
+                        </div>
+                        <div class="fs-4 fw-bold text-success">
+                            {{ "%.1f"|format(prediction.calibrated_probability) }}%
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+                        <div>
+                            <div class="small fw-bold text-dark">Raw Decision Score</div>
+                            <small class="text-muted">Hyperplane Margin (f(x))</small>
+                        </div>
+                        <div class="fs-5 fw-bold text-primary">
+                            {{ "%.4f"|format(prediction.decision_score) }}
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="small fw-bold text-dark">Assessment Date</div>
+                            <small class="text-muted">Database Timestamp</small>
+                        </div>
+                        <div class="small text-muted fw-semibold">
+                            {{ product.created_at.strftime('%Y-%m-%d') }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6 Quantitative Sustainability Indicators -->
+    <div class="row g-3 mb-5">
+        <!-- 1. Sustainability Score -->
+        <div class="col-lg-2 col-md-4 col-sm-6">
+            <div class="card card-modern p-3 text-center h-100 border-0 shadow-sm">
+                <small class="text-muted fw-bold text-uppercase d-block mb-1" style="font-size: 0.75rem;">Sustainability Score</small>
+                <div class="fs-2 fw-extrabold text-success mb-1">{{ "%.1f"|format(prediction.sustainability_score) }}</div>
+                <div class="progress" style="height: 6px;">
+                    <div class="progress-bar bg-success" style="width: {{ prediction.sustainability_score }}%"></div>
+                </div>
+                <small class="text-secondary mt-1 d-block" style="font-size: 0.7rem;">Out of 100 points</small>
+            </div>
+        </div>
+
+        <!-- 2. Condition Score -->
+        <div class="col-lg-2 col-md-4 col-sm-6">
+            <div class="card card-modern p-3 text-center h-100 border-0 shadow-sm">
+                <small class="text-muted fw-bold text-uppercase d-block mb-1" style="font-size: 0.75rem;">Condition Score</small>
+                <div class="fs-2 fw-extrabold text-primary mb-1">{{ "%.1f"|format(prediction.condition_score) }}</div>
+                <div class="progress" style="height: 6px;">
+                    <div class="progress-bar bg-primary" style="width: {{ prediction.condition_score }}%"></div>
+                </div>
+                <small class="text-secondary mt-1 d-block" style="font-size: 0.7rem;">Physical integrity</small>
+            </div>
+        </div>
+
+        <!-- 3. Repairability Score -->
+        <div class="col-lg-2 col-md-4 col-sm-6">
+            <div class="card card-modern p-3 text-center h-100 border-0 shadow-sm">
+                <small class="text-muted fw-bold text-uppercase d-block mb-1" style="font-size: 0.75rem;">Repairability</small>
+                <div class="fs-2 fw-extrabold text-warning text-dark mb-1">{{ "%.1f"|format(prediction.repairability_score) }}</div>
+                <div class="progress" style="height: 6px;">
+                    <div class="progress-bar bg-warning" style="width: {{ prediction.repairability_score }}%"></div>
+                </div>
+                <small class="text-secondary mt-1 d-block" style="font-size: 0.7rem;">Component modularity</small>
+            </div>
+        </div>
+
+        <!-- 4. Reusability Score -->
+        <div class="col-lg-2 col-md-4 col-sm-6">
+            <div class="card card-modern p-3 text-center h-100 border-0 shadow-sm">
+                <small class="text-muted fw-bold text-uppercase d-block mb-1" style="font-size: 0.75rem;">Reusability</small>
+                <div class="fs-2 fw-extrabold text-info text-dark mb-1">{{ "%.1f"|format(prediction.reusability_score) }}</div>
+                <div class="progress" style="height: 6px;">
+                    <div class="progress-bar bg-info" style="width: {{ prediction.reusability_score }}%"></div>
+                </div>
+                <small class="text-secondary mt-1 d-block" style="font-size: 0.7rem;">Repurposing potential</small>
+            </div>
+        </div>
+
+        <!-- 5. Life Extension -->
+        <div class="col-lg-2 col-md-4 col-sm-6">
+            <div class="card card-modern p-3 text-center h-100 border-0 shadow-sm">
+                <small class="text-muted fw-bold text-uppercase d-block mb-1" style="font-size: 0.75rem;">Life Extension</small>
+                <div class="fs-2 fw-extrabold text-dark mb-1">+{{ "%.1f"|format(prediction.life_extension_years) }}y</div>
+                <div class="progress" style="height: 6px;">
+                    <div class="progress-bar bg-dark" style="width: {{ (prediction.life_extension_years / 5.0) * 100 }}%"></div>
+                </div>
+                <small class="text-secondary mt-1 d-block" style="font-size: 0.7rem;">Service life added</small>
+            </div>
+        </div>
+
+        <!-- 6. Waste Reduction Potential -->
+        <div class="col-lg-2 col-md-4 col-sm-6">
+            <div class="card card-modern p-3 text-center h-100 border-0 shadow-sm">
+                <small class="text-muted fw-bold text-uppercase d-block mb-1" style="font-size: 0.75rem;">Waste Reduction</small>
+                <div class="fs-2 fw-extrabold text-success mb-1">{{ "%.1f"|format(prediction.waste_reduction_pct) }}%</div>
+                <div class="progress" style="height: 6px;">
+                    <div class="progress-bar bg-success" style="width: {{ prediction.waste_reduction_pct }}%"></div>
+                </div>
+                <small class="text-secondary mt-1 d-block" style="font-size: 0.7rem;">Landfill diversion</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Assessment Details Table & Environmental Impact -->
+    <div class="row g-4 mb-5">
+        <div class="col-lg-7">
+            <div class="card card-modern p-4 h-100 border-0 shadow-sm">
+                <h5 class="fw-bold mb-3"><i class="bi bi-clipboard2-data text-success me-2"></i> Product Assessment Specification</h5>
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered align-middle mb-0">
+                        <tbody class="small">
+                            <tr>
+                                <th class="table-light text-muted" style="width: 35%;">Product Name</th>
+                                <td class="fw-bold">{{ product.product_name }}</td>
+                            </tr>
+                            <tr>
+                                <th class="table-light text-muted">Category</th>
+                                <td>{{ product.category }}</td>
+                            </tr>
+                            <tr>
+                                <th class="table-light text-muted">Age</th>
+                                <td>{{ product.age }} Years</td>
+                            </tr>
+                            <tr>
+                                <th class="table-light text-muted">Physical Condition</th>
+                                <td><span class="badge bg-light text-dark border">{{ product.condition }}</span></td>
+                            </tr>
+                            <tr>
+                                <th class="table-light text-muted">Damage Level</th>
+                                <td>{{ product.damage_level }}</td>
+                            </tr>
+                            <tr>
+                                <th class="table-light text-muted">Functional Status</th>
+                                <td>{{ product.functional_status }}</td>
+                            </tr>
+                            <tr>
+                                <th class="table-light text-muted">Repairability Grade</th>
+                                <td>{{ product.repairability }}</td>
+                            </tr>
+                            <tr>
+                                <th class="table-light text-muted">Usage Frequency</th>
+                                <td>{{ product.usage_frequency }}</td>
+                            </tr>
+                            <tr>
+                                <th class="table-light text-muted">Original Purchase Price</th>
+                                <td>${{ "%.2f"|format(product.original_price) }}</td>
+                            </tr>
+                            <tr>
+                                <th class="table-light text-muted">Estimated Market Value</th>
+                                <td>${{ "%.2f"|format(product.market_value) }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card card-modern p-4 h-100 border-0 shadow-sm">
+                <h5 class="fw-bold mb-3"><i class="bi bi-cloud-slash text-success me-2"></i> Environmental Impact Audit</h5>
+                <div class="p-3 rounded-3 mb-3" style="background-color: #f0fdf4; border: 1px solid #bbf7d0;">
+                    <div class="d-flex align-items-center justify-content-between mb-1">
+                        <span class="small fw-semibold text-success">Avoided Greenhouse Gas Emissions</span>
+                        <i class="bi bi-tree-fill text-success fs-5"></i>
+                    </div>
+                    <div class="display-6 fw-bold text-success mb-1">
+                        {{ "%.1f"|format(prediction.co2_offset_kg) }} <span class="fs-5">kg CO2e</span>
+                    </div>
+                    <small class="text-secondary">Emissions prevented by retaining or recycling hardware vs. manufacturing a replacement.</small>
+                </div>
+
+                <div class="p-3 rounded-3 mb-3 bg-light border">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="small fw-bold text-dark">Depreciation & Value Recovery</span>
+                        <span class="badge bg-dark">{{ "%.1f"|format((product.market_value / product.original_price) * 100) }}% residual</span>
+                    </div>
+                    <div class="progress" style="height: 6px;">
+                        <div class="progress-bar bg-success" style="width: {{ (product.market_value / product.original_price) * 100 }}%"></div>
+                    </div>
+                </div>
+
+                <div class="p-3 rounded-3 bg-light border">
+                    <div class="small fw-bold text-dark mb-1">Circular Economy Principle:</div>
+                    <p class="small text-muted mb-0">
+                        Following the recommended <strong>{{ prediction.predicted_class }}</strong> protocol diverts approximately <strong>{{ "%.1f"|format(prediction.waste_reduction_pct) }}%</strong> of the product's mass from landfill saturation.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4 Granular Circular Recommendation Action Cards -->
+    <h4 class="fw-bold mb-3"><i class="bi bi-gear-fill text-success me-2"></i> Comprehensive Recommendation Action Plans</h4>
+    
+    <div class="row g-4 mb-5">
+        <!-- A. Repair Recommendations -->
+        <div class="col-lg-6">
+            <div class="card card-modern p-4 h-100 border {% if prediction.predicted_class == 'Repairable' %}border-warning shadow-md{% endif %}">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge badge-repairable p-2"><i class="bi bi-tools fs-5"></i></span>
+                        <h5 class="fw-bold mb-0 text-dark">Repair & Maintenance Protocol</h5>
+                    </div>
+                    {% if prediction.predicted_class == 'Repairable' %}
+                    <span class="badge bg-warning text-dark fw-bold">PRIMARY MATCH</span>
+                    {% endif %}
+                </div>
+                
+                {% set repair = recommendations.get('repair', {}) %}
+                <div class="mb-3">
+                    <span class="small fw-bold text-muted d-block mb-1">Estimated Repair Cost:</span>
+                    <span class="fs-4 fw-bold text-dark">{{ repair.get('estimated_repair_cost', 'N/A') }}</span>
+                    <span class="badge bg-light text-muted border ms-2">{{ repair.get('repair_viability', '') }}</span>
+                </div>
+
+                <div class="small fw-bold text-muted mb-1">Diagnostic Action Steps:</div>
+                <ul class="small text-secondary ps-3 mb-3">
+                    {% for action in repair.get('actions', []) %}
+                    <li class="mb-1">{{ action }}</li>
+                    {% endfor %}
+                </ul>
+
+                <div class="p-2 rounded bg-light small text-secondary mb-2">
+                    <strong>Preventative Maintenance:</strong> {{ repair.get('maintenance_suggestion', '') }}
+                </div>
+                <div class="small text-success fw-semibold">
+                    <i class="bi bi-arrow-up-circle me-1"></i> {{ repair.get('life_extension_impact', '') }}
+                </div>
+            </div>
+        </div>
+
+        <!-- B. Reuse Recommendations -->
+        <div class="col-lg-6">
+            <div class="card card-modern p-4 h-100 border {% if prediction.predicted_class == 'Reusable' %}border-primary shadow-md{% endif %}">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge badge-reusable p-2"><i class="bi bi-arrow-repeat fs-5"></i></span>
+                        <h5 class="fw-bold mb-0 text-dark">Creative Reuse & Repurposing</h5>
+                    </div>
+                    {% if prediction.predicted_class == 'Reusable' %}
+                    <span class="badge bg-primary text-white fw-bold">PRIMARY MATCH</span>
+                    {% endif %}
+                </div>
+
+                {% set reuse = recommendations.get('reuse', {}) %}
+                <p class="small text-secondary mb-3">{{ reuse.get('practical_suggestions', '') }}</p>
+
+                <div class="small fw-bold text-muted mb-1">Repurposing Blueprints:</div>
+                <ul class="small text-secondary ps-3 mb-3">
+                    {% for idea in reuse.get('alternative_applications', []) %}
+                    <li class="mb-1">{{ idea }}</li>
+                    {% endfor %}
+                </ul>
+
+                <div class="p-2 rounded bg-light small text-primary fw-semibold mt-auto">
+                    <i class="bi bi-lightbulb me-1"></i> {{ reuse.get('environmental_gain', '') }}
+                </div>
+            </div>
+        </div>
+
+        <!-- C. Resale Recommendations -->
+        <div class="col-lg-6">
+            <div class="card card-modern p-4 h-100 border {% if prediction.predicted_class == 'Resalable' %}border-success shadow-md{% endif %}">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge badge-resalable p-2"><i class="bi bi-tag-fill fs-5"></i></span>
+                        <h5 class="fw-bold mb-0 text-dark">Secondary Market Resale Strategy</h5>
+                    </div>
+                    {% if prediction.predicted_class == 'Resalable' %}
+                    <span class="badge bg-success text-white fw-bold">PRIMARY MATCH</span>
+                    {% endif %}
+                </div>
+
+                {% set resale = recommendations.get('resale', {}) %}
+                <div class="mb-3">
+                    <span class="small fw-bold text-muted d-block mb-1">Estimated Resale Price Band:</span>
+                    <span class="fs-4 fw-bold text-success">{{ resale.get('estimated_resale_range', 'N/A') }}</span>
+                </div>
+
+                <div class="small fw-bold text-muted mb-1">Selling Preparation Tips:</div>
+                <ul class="small text-secondary ps-3 mb-3">
+                    {% for tip in resale.get('preparation_tips', []) %}
+                    <li class="mb-1">{{ tip }}</li>
+                    {% endfor %}
+                </ul>
+
+                <div class="small fw-bold text-muted mb-1">Recommended Marketplaces:</div>
+                <ul class="small text-secondary ps-3 mb-0">
+                    {% for plat in resale.get('recommended_platforms', []) %}
+                    <li>{{ plat }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+
+        <!-- D. Recycling Recommendations -->
+        <div class="col-lg-6">
+            <div class="card card-modern p-4 h-100 border {% if prediction.predicted_class == 'Recyclable' %}border-info shadow-md{% endif %}">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge badge-recyclable p-2"><i class="bi bi-recycle fs-5"></i></span>
+                        <h5 class="fw-bold mb-0 text-dark">Responsible Recycling & Recovery</h5>
+                    </div>
+                    {% if prediction.predicted_class == 'Recyclable' %}
+                    <span class="badge bg-info text-dark fw-bold">PRIMARY MATCH</span>
+                    {% endif %}
+                </div>
+
+                {% set recycle = recommendations.get('recycling', {}) %}
+                <div class="p-2 rounded bg-light small text-danger mb-3">
+                    <strong>Disposal Instruction:</strong> {{ recycle.get('disposal_instructions', '') }}
+                </div>
+
+                <div class="small fw-bold text-muted mb-1">Recommended Facility / Process:</div>
+                <p class="small text-secondary mb-2">{{ recycle.get('recommended_method', '') }}</p>
+
+                <div class="small fw-bold text-muted mb-1">Recoverable Critical Materials:</div>
+                <p class="small text-secondary mb-3">{{ recycle.get('recoverable_materials', '') }}</p>
+
+                <div class="small text-muted mt-auto">
+                    <i class="bi bi-shield-exclamation me-1"></i> {{ recycle.get('e_waste_significance', '') }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Action Buttons Bar -->
+    <div class="card card-modern p-4 border-0 shadow-sm text-center">
+        <div class="d-flex flex-wrap justify-content-center gap-3">
+            <a href="{{ url_for('user.recommendations') }}" class="btn btn-outline-primary px-4 py-2">
+                <i class="bi bi-list-check me-1"></i> View All My Recommendations
+            </a>
+            <a href="{{ url_for('reports.download_report', product_id=product.id) }}" class="btn btn-eco-primary px-4 py-2 shadow-sm">
+                <i class="bi bi-file-earmark-pdf-fill me-1"></i> Download PDF Report
+            </a>
+            <a href="{{ url_for('products.analyze') }}" class="btn btn-outline-success px-4 py-2">
+                <i class="bi bi-plus-circle me-1"></i> Analyze Another Product
+            </a>
+            <a href="{{ url_for('products.my_products') }}" class="btn btn-navy px-4 py-2">
+                <i class="bi bi-box-seam me-1"></i> Return to My Products
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

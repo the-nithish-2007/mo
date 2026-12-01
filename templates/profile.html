@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}User Profile - Intelligent Product Life-Cycle Analysis & Sustainable Recommendation System{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Sidebar Navigation -->
+    <aside class="dashboard-sidebar">
+        <div class="px-3 pb-3 mb-3 border-bottom border-secondary border-opacity-25">
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-success p-2 rounded-circle"><i class="bi bi-person-fill text-white fs-5"></i></span>
+                <div class="text-truncate">
+                    <div class="fw-bold text-white small text-truncate">{{ user.name }}</div>
+                    <small class="text-secondary" style="font-size: 0.75rem;">{{ user.email }}</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="sidebar-title">Main Navigation</div>
+        <a href="{{ url_for('user.dashboard') }}" class="sidebar-nav-link">
+            <i class="bi bi-speedometer2"></i> Dashboard
+        </a>
+        <a href="{{ url_for('products.analyze') }}" class="sidebar-nav-link">
+            <i class="bi bi-plus-circle"></i> Analyze Product
+        </a>
+        <a href="{{ url_for('products.my_products') }}" class="sidebar-nav-link">
+            <i class="bi bi-box-seam"></i> My Products
+        </a>
+        <a href="{{ url_for('user.recommendations') }}" class="sidebar-nav-link">
+            <i class="bi bi-lightbulb"></i> Recommendations
+        </a>
+        <a href="{{ url_for('user.sustainability') }}" class="sidebar-nav-link">
+            <i class="bi bi-leaf"></i> Sustainability Reports
+        </a>
+        <a href="{{ url_for('user.history') }}" class="sidebar-nav-link">
+            <i class="bi bi-clock-history"></i> Analysis History
+        </a>
+
+        <div class="sidebar-title">User Settings</div>
+        <a href="{{ url_for('user.profile') }}" class="sidebar-nav-link active">
+            <i class="bi bi-person-gear"></i> Profile
+        </a>
+        <div class="mt-auto pt-4 border-top border-secondary border-opacity-25">
+            <a href="{{ url_for('auth.logout') }}" class="sidebar-nav-link text-danger">
+                <i class="bi bi-box-arrow-right"></i> Log Out
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="dashboard-content">
+        <div class="mb-4 pb-2 border-bottom">
+            <h3 class="fw-bold mb-1"><i class="bi bi-person-gear text-success me-2"></i> Account Profile & Preferences</h3>
+            <p class="text-muted small mb-0">Update your account name and security credentials.</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="card card-modern p-4 border-0 shadow-sm">
+                    <h5 class="fw-bold mb-4 pb-2 border-bottom">Profile Information</h5>
+                    <form method="POST" action="{{ url_for('user.profile') }}">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold small">Email Address</label>
+                            <input type="email" class="form-control bg-light" value="{{ user.email }}" readonly>
+                            <div class="form-text">Registered account email cannot be changed.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="name" class="form-label fw-semibold small">Full Name</label>
+                            <input type="text" class="form-control" id="name" name="name" value="{{ user.name }}" required>
+                        </div>
+
+                        <hr class="my-4">
+                        <h6 class="fw-bold mb-3">Change Password</h6>
+
+                        <div class="mb-3">
+                            <label for="current_password" class="form-label fw-semibold small">Current Password</label>
+                            <input type="password" class="form-control" id="current_password" name="current_password" placeholder="Leave blank to keep existing password">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="new_password" class="form-label fw-semibold small">New Password (min 6 characters)</label>
+                            <input type="password" class="form-control" id="new_password" name="new_password" placeholder="••••••••" minlength="6">
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="confirm_password" class="form-label fw-semibold small">Confirm New Password</label>
+                            <input type="password" class="form-control" id="confirm_password" name="confirm_password" placeholder="••••••••" minlength="6">
+                        </div>
+
+                        <button type="submit" class="btn btn-eco-primary px-4 fw-bold">
+                            <i class="bi bi-save me-1"></i> Save Changes
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="card card-modern p-4 border-0 shadow-sm">
+                    <h5 class="fw-bold mb-3">Account Status</h5>
+                    <div class="p-3 bg-light rounded-3 mb-3">
+                        <div class="small text-muted">Assigned System Role</div>
+                        <span class="badge {% if user.is_admin() %}bg-warning text-dark{% else %}bg-success{% endif %} fs-6 mt-1">
+                            {{ user.role.upper() }}
+                        </span>
+                    </div>
+
+                    <div class="p-3 bg-light rounded-3 mb-3">
+                        <div class="small text-muted">Registered On</div>
+                        <div class="fw-bold text-dark mt-1">{{ user.created_at.strftime('%B %d, %Y at %H:%M') }}</div>
+                    </div>
+
+                    <div class="p-3 bg-light rounded-3">
+                        <div class="small text-muted">Total Products Analyzed</div>
+                        <div class="display-6 fw-bold text-success">{{ user.products|length }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}

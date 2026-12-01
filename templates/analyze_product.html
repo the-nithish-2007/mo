@@ -1,0 +1,245 @@
+{% extends "base.html" %}
+
+{% block title %}Analyze Product - Intelligent Product Life-Cycle Analysis & Sustainable Recommendation System{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Sidebar Navigation -->
+    <aside class="dashboard-sidebar">
+        <div class="px-3 pb-3 mb-3 border-bottom border-secondary border-opacity-25">
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-success p-2 rounded-circle"><i class="bi bi-person-fill text-white fs-5"></i></span>
+                <div class="text-truncate">
+                    <div class="fw-bold text-white small text-truncate">{{ user_name }}</div>
+                    <small class="text-secondary" style="font-size: 0.75rem;">{{ user_email }}</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="sidebar-title">Main Navigation</div>
+        <a href="{{ url_for('user.dashboard') }}" class="sidebar-nav-link">
+            <i class="bi bi-speedometer2"></i> Dashboard
+        </a>
+        <a href="{{ url_for('products.analyze') }}" class="sidebar-nav-link active">
+            <i class="bi bi-plus-circle"></i> Analyze Product
+        </a>
+        <a href="{{ url_for('products.my_products') }}" class="sidebar-nav-link">
+            <i class="bi bi-box-seam"></i> My Products
+        </a>
+        <a href="{{ url_for('user.recommendations') }}" class="sidebar-nav-link">
+            <i class="bi bi-lightbulb"></i> Recommendations
+        </a>
+        <a href="{{ url_for('user.sustainability') }}" class="sidebar-nav-link">
+            <i class="bi bi-leaf"></i> Sustainability Reports
+        </a>
+        <a href="{{ url_for('user.history') }}" class="sidebar-nav-link">
+            <i class="bi bi-clock-history"></i> Analysis History
+        </a>
+
+        <div class="sidebar-title">User Settings</div>
+        <a href="{{ url_for('user.profile') }}" class="sidebar-nav-link">
+            <i class="bi bi-person-gear"></i> Profile
+        </a>
+        <div class="mt-auto pt-4 border-top border-secondary border-opacity-25">
+            <a href="{{ url_for('auth.logout') }}" class="sidebar-nav-link text-danger">
+                <i class="bi bi-box-arrow-right"></i> Log Out
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="dashboard-content">
+        <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 pb-2 border-bottom">
+            <div>
+                <h3 class="fw-bold mb-1"><i class="bi bi-cpu text-success me-2"></i> SVM Product Assessment & Life-Cycle Analysis</h3>
+                <p class="text-muted small mb-0">Enter the hardware parameters below. The Scikit-learn SVM classifier will evaluate condition, wear, and residual value to recommend the optimal circular path.</p>
+            </div>
+            <!-- Quick Preset Samples for Fast Demonstration -->
+            <div class="mt-3 mt-lg-0 d-flex gap-2">
+                <button type="button" class="btn btn-sm btn-outline-success" onclick="loadSample('smartphone')">
+                    <i class="bi bi-phone me-1"></i> Sample: iPhone 13
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-primary" onclick="loadSample('laptop')">
+                    <i class="bi bi-laptop me-1"></i> Sample: Dell Laptop
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-warning" onclick="loadSample('appliance')">
+                    <i class="bi bi-plug me-1"></i> Sample: Broken Washer
+                </button>
+            </div>
+        </div>
+
+        <div class="card card-modern p-4 p-md-5 border-0 shadow-sm">
+            <form method="POST" action="{{ url_for('products.analyze') }}" id="analyzeForm">
+                
+                <!-- Section 1: Basic Product Identity -->
+                <h5 class="fw-bold text-dark border-bottom pb-2 mb-4">
+                    <span class="badge bg-success me-2">1</span> Basic Product Information
+                </h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-7">
+                        <label for="product_name" class="form-label fw-semibold small">Product Name / Model *</label>
+                        <input type="text" class="form-control" id="product_name" name="product_name" 
+                               value="{{ form_data.get('product_name', '') }}" 
+                               placeholder="e.g., Apple iPhone 12 Pro 128GB, Sony Bravia TV..." required>
+                        <div class="form-text">Specify brand and exact model for precision tracking.</div>
+                    </div>
+
+                    <div class="col-md-5">
+                        <label for="category" class="form-label fw-semibold small">Product Category *</label>
+                        <select class="form-select" id="category" name="category" required>
+                            <option value="" disabled {% if not form_data.get('category') %}selected{% endif %}>Select category...</option>
+                            {% for cat in categories %}
+                            <option value="{{ cat }}" {% if form_data.get('category') == cat %}selected{% endif %}>{{ cat }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Section 2: Physical Condition & Durability -->
+                <h5 class="fw-bold text-dark border-bottom pb-2 mb-4">
+                    <span class="badge bg-success me-2">2</span> Physical Condition & Functional State
+                </h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <label for="age" class="form-label fw-semibold small">Product Age (in Years) *</label>
+                        <div class="input-group">
+                            <input type="number" step="0.1" min="0" max="50" class="form-control" id="age" name="age" 
+                                   value="{{ form_data.get('age', '2.0') }}" required>
+                            <span class="input-group-text bg-light">Years</span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="condition" class="form-label fw-semibold small">Physical Condition *</label>
+                        <select class="form-select" id="condition" name="condition" required>
+                            {% for cond in conditions %}
+                            <option value="{{ cond }}" {% if form_data.get('condition', 'Good') == cond %}selected{% endif %}>{{ cond }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="damage_level" class="form-label fw-semibold small">Damage Level *</label>
+                        <select class="form-select" id="damage_level" name="damage_level" required>
+                            {% for dmg in damage_levels %}
+                            <option value="{{ dmg }}" {% if form_data.get('damage_level', 'Minor') == dmg %}selected{% endif %}>{{ dmg }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="functional_status" class="form-label fw-semibold small">Functional Status *</label>
+                        <select class="form-select" id="functional_status" name="functional_status" required>
+                            {% for func in functional_statuses %}
+                            <option value="{{ func }}" {% if form_data.get('functional_status', 'Fully Functional') == func %}selected{% endif %}>{{ func }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="repairability" class="form-label fw-semibold small">Repairability Grade *</label>
+                        <select class="form-select" id="repairability" name="repairability" required>
+                            {% for rep in repairabilities %}
+                            <option value="{{ rep }}" {% if form_data.get('repairability', 'Medium') == rep %}selected{% endif %}>{{ rep }}</option>
+                            {% endfor %}
+                        </select>
+                        <div class="form-text">Availability of modular spare parts and repair manuals.</div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="usage_frequency" class="form-label fw-semibold small">Usage Frequency *</label>
+                        <select class="form-select" id="usage_frequency" name="usage_frequency" required>
+                            {% for usage in usage_frequencies %}
+                            <option value="{{ usage }}" {% if form_data.get('usage_frequency', 'Daily') == usage %}selected{% endif %}>{{ usage }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Section 3: Financial & Valuation Metrics -->
+                <h5 class="fw-bold text-dark border-bottom pb-2 mb-4">
+                    <span class="badge bg-success me-2">3</span> Economic Valuation & Depreciation Ratio
+                </h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-5">
+                        <label for="original_price" class="form-label fw-semibold small">Estimated Original Purchase Price ($) *</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light">$</span>
+                            <input type="number" step="0.01" min="1" class="form-control" id="original_price" name="original_price" 
+                                   value="{{ form_data.get('original_price', '799.00') }}" required>
+                        </div>
+                    </div>
+
+                    <div class="col-md-5">
+                        <label for="market_value" class="form-label fw-semibold small">Current Second-Hand Market Value ($) *</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light">$</span>
+                            <input type="number" step="0.01" min="0" class="form-control" id="market_value" name="market_value" 
+                                   value="{{ form_data.get('market_value', '350.00') }}" required>
+                        </div>
+                    </div>
+
+                    <div class="col-md-2 d-flex flex-column justify-content-center text-center">
+                        <small class="text-muted d-block mb-1">Value Retained</small>
+                        <span id="depreciation_ratio_badge" class="badge bg-secondary p-2 fs-6">0% of original</span>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-3 mt-4 pt-3 border-top">
+                    <a href="{{ url_for('user.dashboard') }}" class="btn btn-outline-secondary px-4 py-2">
+                        Cancel
+                    </a>
+                    <button type="submit" class="btn btn-eco-primary px-5 py-2 fw-bold shadow">
+                        <i class="bi bi-cpu-fill me-2"></i> Execute SVM Classification & Analysis
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function loadSample(type) {
+    if (type === 'smartphone') {
+        document.getElementById('product_name').value = 'Apple iPhone 13 Pro 256GB';
+        document.getElementById('category').value = 'Mobile Phones';
+        document.getElementById('age').value = '2.2';
+        document.getElementById('condition').value = 'Good';
+        document.getElementById('damage_level').value = 'Minor';
+        document.getElementById('functional_status').value = 'Fully Functional';
+        document.getElementById('repairability').value = 'Medium';
+        document.getElementById('usage_frequency').value = 'Daily';
+        document.getElementById('original_price').value = '999.00';
+        document.getElementById('market_value').value = '520.00';
+    } else if (type === 'laptop') {
+        document.getElementById('product_name').value = 'Dell XPS 15 9500 Intel i7';
+        document.getElementById('category').value = 'Laptops';
+        document.getElementById('age').value = '3.5';
+        document.getElementById('condition').value = 'Average';
+        document.getElementById('damage_level').value = 'Moderate';
+        document.getElementById('functional_status').value = 'Partially Functional';
+        document.getElementById('repairability').value = 'High';
+        document.getElementById('usage_frequency').value = 'Daily';
+        document.getElementById('original_price').value = '1750.00';
+        document.getElementById('market_value').value = '450.00';
+    } else if (type === 'appliance') {
+        document.getElementById('product_name').value = 'Whirlpool Front Load Washing Machine';
+        document.getElementById('category').value = 'Home Appliances';
+        document.getElementById('age').value = '8.5';
+        document.getElementById('condition').value = 'Damaged';
+        document.getElementById('damage_level').value = 'Severe';
+        document.getElementById('functional_status').value = 'Not Functional';
+        document.getElementById('repairability').value = 'Low';
+        document.getElementById('usage_frequency').value = 'Weekly';
+        document.getElementById('original_price').value = '850.00';
+        document.getElementById('market_value').value = '40.00';
+    }
+    // Trigger ratio update
+    const event = new Event('input');
+    document.getElementById('original_price').dispatchEvent(event);
+    document.getElementById('market_value').dispatchEvent(event);
+}
+</script>
+{% endblock %}

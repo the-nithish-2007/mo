@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Log In - Intelligent Product Life-Cycle Analysis & Sustainable Recommendation System Using SVM{% endblock %}
+
+{% block content %}
+<div class="container py-5 my-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-5">
+            <div class="card card-modern border-0 shadow-lg p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <span class="brand-icon mx-auto mb-3" style="width: 50px; height: 50px; font-size: 1.5rem;">
+                        <i class="bi bi-recycle"></i>
+                    </span>
+                    <h3 class="fw-bold mb-1">Welcome Back</h3>
+                    <p class="text-muted small">Sign in to your EcoCycle AI account</p>
+                </div>
+
+                <form method="POST" action="{{ url_for('auth.login', next=request.args.get('next')) }}">
+                    <div class="mb-3">
+                        <label for="login_email" class="form-label fw-semibold small text-dark">Email Address</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0"><i class="bi bi-envelope text-muted"></i></span>
+                            <input type="email" class="form-control border-start-0" id="login_email" name="email" value="{{ email or '' }}" placeholder="name@example.com" required autofocus>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="login_password" class="form-label fw-semibold small text-dark">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0"><i class="bi bi-lock text-muted"></i></span>
+                            <input type="password" class="form-control border-start-0" id="login_password" name="password" placeholder="••••••••" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-eco-primary w-100 py-2 fw-bold mt-2 shadow-sm">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Sign In to Dashboard
+                    </button>
+                </form>
+
+                <!-- Demo Credentials Quick-Fill (Academic Project Demonstrator) -->
+                <div class="mt-4 pt-3 border-top text-center">
+                    <span class="text-muted small fw-semibold d-block mb-2">Capstone Project Demo Quick-Fill:</span>
+                    <div class="d-flex justify-content-center gap-2">
+                        <button type="button" class="btn btn-sm btn-outline-warning" onclick="fillDemoCredentials('admin@sustainable.ai', 'Admin@2026')">
+                            <i class="bi bi-shield-lock-fill me-1"></i> Admin Demo
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-success" onclick="fillDemoCredentials('user@sustainable.ai', 'User@2026')">
+                            <i class="bi bi-person-fill me-1"></i> User Demo
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mt-4 text-center">
+                    <p class="small text-muted mb-0">
+                        Don't have an account yet? 
+                        <a href="{{ url_for('auth.register') }}" class="fw-bold text-success">Register here</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,327 @@
+{% extends "base.html" %}
+
+{% block title %}User Dashboard - Intelligent Product Life-Cycle Analysis & Sustainable Recommendation System{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Sidebar Navigation -->
+    <aside class="dashboard-sidebar">
+        <div class="px-3 pb-3 mb-3 border-bottom border-secondary border-opacity-25">
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-success p-2 rounded-circle"><i class="bi bi-person-fill text-white fs-5"></i></span>
+                <div class="text-truncate">
+                    <div class="fw-bold text-white small text-truncate">{{ user.name }}</div>
+                    <small class="text-secondary" style="font-size: 0.75rem;">{{ user.email }}</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="sidebar-title">Main Navigation</div>
+        <a href="{{ url_for('user.dashboard') }}" class="sidebar-nav-link active">
+            <i class="bi bi-speedometer2"></i> Dashboard
+        </a>
+        <a href="{{ url_for('products.analyze') }}" class="sidebar-nav-link">
+            <i class="bi bi-plus-circle"></i> Analyze Product
+        </a>
+        <a href="{{ url_for('products.my_products') }}" class="sidebar-nav-link">
+            <i class="bi bi-box-seam"></i> My Products
+        </a>
+        <a href="{{ url_for('user.recommendations') }}" class="sidebar-nav-link">
+            <i class="bi bi-lightbulb"></i> Recommendations
+        </a>
+        <a href="{{ url_for('user.sustainability') }}" class="sidebar-nav-link">
+            <i class="bi bi-leaf"></i> Sustainability Reports
+        </a>
+        <a href="{{ url_for('user.history') }}" class="sidebar-nav-link">
+            <i class="bi bi-clock-history"></i> Analysis History
+        </a>
+
+        <div class="sidebar-title">User Settings</div>
+        <a href="{{ url_for('user.profile') }}" class="sidebar-nav-link">
+            <i class="bi bi-person-gear"></i> Profile
+        </a>
+        {% if user.is_admin() %}
+        <div class="sidebar-title text-warning">Administration</div>
+        <a href="{{ url_for('admin.dashboard') }}" class="sidebar-nav-link text-warning">
+            <i class="bi bi-shield-lock-fill"></i> Admin Panel
+        </a>
+        {% endif %}
+        <div class="mt-auto pt-4 border-top border-secondary border-opacity-25">
+            <a href="{{ url_for('auth.logout') }}" class="sidebar-nav-link text-danger">
+                <i class="bi bi-box-arrow-right"></i> Log Out
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Dashboard Content -->
+    <main class="dashboard-content">
+        <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 pb-2 border-bottom">
+            <div>
+                <h3 class="fw-bold mb-1">Sustainable Life-Cycle Dashboard</h3>
+                <p class="text-muted small mb-0">Real-time circular metrics derived from Support Vector Machine (SVM) intelligence.</p>
+            </div>
+            <div class="mt-3 mt-sm-0">
+                <a href="{{ url_for('products.analyze') }}" class="btn btn-eco-primary shadow-sm">
+                    <i class="bi bi-plus-circle-fill me-1"></i> Analyze New Product
+                </a>
+            </div>
+        </div>
+
+        <!-- 6 Required Dashboard Widgets (All dynamic from Database) -->
+        <div class="row g-3 mb-4">
+            <!-- 1. Total Products Analyzed -->
+            <div class="col-xl-2 col-md-4 col-sm-6">
+                <div class="stat-widget h-100">
+                    <div class="stat-icon stat-icon-navy">
+                        <i class="bi bi-box-seam-fill"></i>
+                    </div>
+                    <div>
+                        <div class="stat-value">{{ total_analyzed }}</div>
+                        <div class="stat-label">Total Analyzed</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Repairable Products -->
+            <div class="col-xl-2 col-md-4 col-sm-6">
+                <div class="stat-widget h-100">
+                    <div class="stat-icon stat-icon-gold">
+                        <i class="bi bi-tools"></i>
+                    </div>
+                    <div>
+                        <div class="stat-value text-warning">{{ repairable_count }}</div>
+                        <div class="stat-label">Repairable</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Reusable Products -->
+            <div class="col-xl-2 col-md-4 col-sm-6">
+                <div class="stat-widget h-100">
+                    <div class="stat-icon stat-icon-blue">
+                        <i class="bi bi-arrow-repeat"></i>
+                    </div>
+                    <div>
+                        <div class="stat-value text-primary">{{ reusable_count }}</div>
+                        <div class="stat-label">Reusable</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. Resalable Products -->
+            <div class="col-xl-2 col-md-4 col-sm-6">
+                <div class="stat-widget h-100">
+                    <div class="stat-icon stat-icon-green">
+                        <i class="bi bi-tag-fill"></i>
+                    </div>
+                    <div>
+                        <div class="stat-value text-success">{{ resalable_count }}</div>
+                        <div class="stat-label">Resalable</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. Recyclable Products -->
+            <div class="col-xl-2 col-md-4 col-sm-6">
+                <div class="stat-widget h-100">
+                    <div class="stat-icon stat-icon-navy">
+                        <i class="bi bi-recycle"></i>
+                    </div>
+                    <div>
+                        <div class="stat-value text-info">{{ recyclable_count }}</div>
+                        <div class="stat-label">Recyclable</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6. Sustainability Score -->
+            <div class="col-xl-2 col-md-4 col-sm-6">
+                <div class="stat-widget h-100">
+                    <div class="stat-icon stat-icon-green">
+                        <i class="bi bi-award-fill"></i>
+                    </div>
+                    <div>
+                        <div class="stat-value text-success">{{ avg_sustainability }}</div>
+                        <div class="stat-label">Avg Score /100</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row (Chart.js) -->
+        <div class="row g-4 mb-4">
+            <!-- Category Distribution Chart -->
+            <div class="col-lg-6">
+                <div class="card card-modern p-4 h-100">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <h5 class="fw-bold mb-0"><i class="bi bi-pie-chart text-success me-2"></i> Product Category Distribution</h5>
+                        <span class="badge bg-light text-muted border">Dynamic DB</span>
+                    </div>
+                    <div style="position: relative; height: 280px;">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recommendation Distribution Chart -->
+            <div class="col-lg-6">
+                <div class="card card-modern p-4 h-100">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <h5 class="fw-bold mb-0"><i class="bi bi-bar-chart-fill text-primary me-2"></i> Circular Strategy Distribution</h5>
+                        <span class="badge bg-light text-muted border">SVM Outputs</span>
+                    </div>
+                    <div style="position: relative; height: 280px;">
+                        <canvas id="recommendationChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Product Analyses Table -->
+        <div class="card card-modern p-4 border-0 shadow-sm mb-4">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-clock-history text-success me-2"></i> Recent Product Analyses</h5>
+                <a href="{{ url_for('products.my_products') }}" class="btn btn-sm btn-outline-secondary">
+                    View All Products ({{ total_analyzed }})
+                </a>
+            </div>
+
+            {% if recent_products %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Product Name</th>
+                            <th>Category</th>
+                            <th>Age</th>
+                            <th>Condition</th>
+                            <th>SVM Classification</th>
+                            <th>Decision Score</th>
+                            <th>Sustain. Score</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in recent_products %}
+                        <tr>
+                            <td>
+                                <div class="fw-bold text-dark">{{ p.product_name }}</div>
+                                <small class="text-muted">Analyzed: {{ p.created_at.strftime('%b %d, %Y') }}</small>
+                            </td>
+                            <td><span class="badge bg-light text-dark border">{{ p.category }}</span></td>
+                            <td>{{ p.age }} yrs</td>
+                            <td>{{ p.condition }}</td>
+                            <td>
+                                {% if p.prediction.predicted_class == 'Resalable' %}
+                                <span class="badge badge-resalable px-3 py-1">Resalable</span>
+                                {% elif p.prediction.predicted_class == 'Reusable' %}
+                                <span class="badge badge-reusable px-3 py-1">Reusable</span>
+                                {% elif p.prediction.predicted_class == 'Repairable' %}
+                                <span class="badge badge-repairable px-3 py-1">Repairable</span>
+                                {% else %}
+                                <span class="badge badge-recyclable px-3 py-1">Recyclable</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <code class="text-dark bg-light px-2 py-1 rounded">
+                                    {{ "%.3f"|format(p.prediction.decision_score) if p.prediction.decision_score is not none else "N/A" }}
+                                </code>
+                            </td>
+                            <td>
+                                <span class="fw-bold text-success">{{ "%.1f"|format(p.prediction.sustainability_score) }}/100</span>
+                            </td>
+                            <td class="text-end">
+                                <a href="{{ url_for('products.result', product_id=p.id) }}" class="btn btn-sm btn-outline-primary me-1" title="View Full Analysis">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="{{ url_for('reports.download_report', product_id=p.id) }}" class="btn btn-sm btn-outline-success" title="Download PDF Report">
+                                    <i class="bi bi-download"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-box-seam text-muted display-4 d-block mb-3"></i>
+                <h5 class="fw-bold text-dark">No Products Analyzed Yet</h5>
+                <p class="text-muted small mb-3">Submit your first product to generate SVM classification and circular recommendations.</p>
+                <a href="{{ url_for('products.analyze') }}" class="btn btn-eco-primary">
+                    <i class="bi bi-plus-circle me-1"></i> Analyze Your First Product
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </main>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // 1. Category Doughnut Chart
+    const catLabels = {{ chart_category_labels|safe }};
+    const catData = {{ chart_category_data|safe }};
+    
+    const catCtx = document.getElementById('categoryChart').getContext('2d');
+    new Chart(catCtx, {
+        type: 'doughnut',
+        data: {
+            labels: catLabels,
+            datasets: [{
+                data: catData,
+                backgroundColor: [
+                    '#198754', '#0d6efd', '#ffc107', '#0dcaf0',
+                    '#6f42c1', '#d63384', '#fd7e14', '#20c997'
+                ],
+                borderWidth: 2,
+                borderColor: '#ffffff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'right',
+                    labels: { boxWidth: 12, font: { size: 11 } }
+                }
+            }
+        }
+    });
+
+    // 2. Circular Strategy Bar Chart
+    const recLabels = {{ chart_recommendation_labels|safe }};
+    const recData = {{ chart_recommendation_data|safe }};
+    
+    const recCtx = document.getElementById('recommendationChart').getContext('2d');
+    new Chart(recCtx, {
+        type: 'bar',
+        data: {
+            labels: recLabels,
+            datasets: [{
+                label: 'Products Assigned',
+                data: recData,
+                backgroundColor: ['#ffc107', '#0d6efd', '#198754', '#0dcaf0'],
+                borderRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { precision: 0 }
+                }
+            },
+            plugins: {
+                legend: { display: false }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

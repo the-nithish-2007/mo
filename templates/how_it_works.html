@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+
+{% block title %}How It Works - Intelligent Product Life-Cycle Analysis & Sustainable Recommendation System Using SVM{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<section class="py-5 bg-white border-bottom">
+    <div class="container py-3">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <span class="badge bg-success bg-opacity-10 text-success fw-bold px-3 py-2 rounded-pill mb-2">
+                    Methodology & Pipeline
+                </span>
+                <h1 class="display-6 fw-bold mb-2">How the Intelligent System Works</h1>
+                <p class="lead text-muted mb-0">
+                    A step-by-step walkthrough of our multi-stage AI pipeline, from user data collection to mathematical SVM inference and dynamic circular recommendation synthesis.
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+                <a href="{{ url_for('products.analyze') }}" class="btn btn-eco-primary">
+                    <i class="bi bi-cpu me-1"></i> Start Live Analysis
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container py-5">
+    <!-- 6-Step Visual Process -->
+    <div class="text-center max-w-700 mx-auto mb-5">
+        <span class="badge bg-primary bg-opacity-10 text-primary fw-bold px-3 py-2 rounded-pill mb-2">
+            Sequential Pipeline
+        </span>
+        <h2 class="display-6 fw-bold">The 6 Stages of Product Life-Cycle Analysis</h2>
+        <p class="text-muted">How your product data travels through preprocessing, classification, and optimization engines.</p>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <!-- Step 1 -->
+        <div class="col-lg-4 col-md-6">
+            <div class="card card-modern h-100 p-4 border card-hover">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="stat-icon stat-icon-green"><i class="bi bi-pencil-square"></i></div>
+                    <span class="badge bg-dark text-white rounded-pill px-3 py-1">STEP 01</span>
+                </div>
+                <h5 class="fw-bold mb-2">Product Data Input</h5>
+                <p class="text-secondary small leading-relaxed mb-0">
+                    User inputs product parameters including category, age in years, physical condition, damage level, functional status, repairability, usage frequency, original price, and current market value.
+                </p>
+            </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="col-lg-4 col-md-6">
+            <div class="card card-modern h-100 p-4 border card-hover">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="stat-icon stat-icon-blue"><i class="bi bi-search"></i></div>
+                    <span class="badge bg-dark text-white rounded-pill px-3 py-1">STEP 02</span>
+                </div>
+                <h5 class="fw-bold mb-2">Condition & Ratio Preprocessing</h5>
+                <p class="text-secondary small leading-relaxed mb-0">
+                    The backend vectorizes ordinal values (Damaged to Excellent, None to Severe), computes the market value retention ratio, scales continuous variables via StandardScaler, and encodes category vectors.
+                </p>
+            </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="col-lg-4 col-md-6">
+            <div class="card card-modern h-100 p-4 border card-hover">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="stat-icon stat-icon-navy"><i class="bi bi-cpu-fill"></i></div>
+                    <span class="badge bg-dark text-white rounded-pill px-3 py-1">STEP 03</span>
+                </div>
+                <h5 class="fw-bold mb-2">SVM ML Classification</h5>
+                <p class="text-secondary small leading-relaxed mb-0">
+                    The trained Scikit-learn Support Vector Classifier computes hyperplane distances (Decision Scores) and applies Platt scaling to assign the primary circular lifecycle class with calibrated probabilities.
+                </p>
+            </div>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="col-lg-4 col-md-6">
+            <div class="card card-modern h-100 p-4 border card-hover">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="stat-icon stat-icon-gold"><i class="bi bi-lightbulb-fill"></i></div>
+                    <span class="badge bg-dark text-white rounded-pill px-3 py-1">STEP 04</span>
+                </div>
+                <h5 class="fw-bold mb-2">Dynamic Recommendation Engine</h5>
+                <p class="text-secondary small leading-relaxed mb-0">
+                    The circular engine evaluates category-specific repair feasibility, estimates repair costs, generates creative repurposing blueprints, calculates resale price bands, and compiles safe disposal guidelines.
+                </p>
+            </div>
+        </div>
+
+        <!-- Step 5 -->
+        <div class="col-lg-4 col-md-6">
+            <div class="card card-modern h-100 p-4 border card-hover">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="stat-icon stat-icon-green"><i class="bi bi-graph-up-arrow"></i></div>
+                    <span class="badge bg-dark text-white rounded-pill px-3 py-1">STEP 05</span>
+                </div>
+                <h5 class="fw-bold mb-2">Sustainability Evaluation</h5>
+                <p class="text-secondary small leading-relaxed mb-0">
+                    Computes quantitative sustainability metrics: Condition Score, Repairability Score, Reusability Score, Estimated Life Extension in Years, Landfill Diversion %, and Avoided Carbon Footprint (kg CO2e).
+                </p>
+            </div>
+        </div>
+
+        <!-- Step 6 -->
+        <div class="col-lg-4 col-md-6">
+            <div class="card card-modern h-100 p-4 border card-hover">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="stat-icon stat-icon-navy"><i class="bi bi-file-earmark-pdf-fill"></i></div>
+                    <span class="badge bg-dark text-white rounded-pill px-3 py-1">STEP 06</span>
+                </div>
+                <h5 class="fw-bold mb-2">Report Generation & Audit Log</h5>
+                <p class="text-secondary small leading-relaxed mb-0">
+                    Stores complete analysis in the SQLite database and compiles a downloadable, publication-grade PDF certification containing full parameter matrices and SVM decision boundary audits.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- The 4 Circular Pathways Detailed Breakdown -->
+    <div class="card card-modern p-5 border-0 shadow-sm mb-5">
+        <h3 class="fw-bold mb-4 text-center">The 4 Circular Product Life-Cycle Pathways</h3>
+        
+        <div class="row g-4">
+            <!-- Resalable -->
+            <div class="col-md-6" id="resale">
+                <div class="p-4 rounded-3 border h-100" style="background-color: #f8fff9; border-color: #d1e7dd !important;">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <span class="badge badge-resalable px-3 py-2 fs-6"><i class="bi bi-tag-fill me-1"></i> RESALABLE</span>
+                    </div>
+                    <h5 class="fw-bold text-success mb-2">Secondary Market Resale Strategy</h5>
+                    <p class="text-secondary small mb-3">
+                        Applicable to products in Good to Excellent condition with low-to-moderate age and healthy residual market valuation.
+                    </p>
+                    <ul class="text-secondary small ps-3 mb-0">
+                        <li><strong>Valuation Formulation:</strong> Computes fair market secondary price band based on age and condition.</li>
+                        <li><strong>Refurbishment:</strong> Safe cosmetic cleaning, account de-linking, factory wipe protocols.</li>
+                        <li><strong>Marketplaces:</strong> Recommends optimal channels (eBay, Swappa, BackMarket, local trade-ins).</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Reusable -->
+            <div class="col-md-6" id="reuse">
+                <div class="p-4 rounded-3 border h-100" style="background-color: #f6faff; border-color: #cfe2ff !important;">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <span class="badge badge-reusable px-3 py-2 fs-6"><i class="bi bi-arrow-repeat me-1"></i> REUSABLE</span>
+                    </div>
+                    <h5 class="fw-bold text-primary mb-2">Creative Repurposing & Upcycling</h5>
+                    <p class="text-secondary small mb-3">
+                        Ideal for functional or mildly flawed items where secondary resale value is low, but hardware utility remains intact.
+                    </p>
+                    <ul class="text-secondary small ps-3 mb-0">
+                        <li><strong>Alternative Workflows:</strong> Turn smartphones into security cameras; laptops into home Linux servers.</li>
+                        <li><strong>Community Donation:</strong> Non-profit handoffs to educational schools and makerspaces.</li>
+                        <li><strong>Upcycling:</strong> Transform appliance parts into workshop tools and furniture into garden planters.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Repairable -->
+            <div class="col-md-6" id="repair">
+                <div class="p-4 rounded-3 border h-100" style="background-color: #fffdf5; border-color: #fff3cd !important;">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <span class="badge badge-repairable px-3 py-2 fs-6"><i class="bi bi-tools me-1"></i> REPAIRABLE</span>
+                    </div>
+                    <h5 class="fw-bold text-warning text-dark mb-2">Targeted Restoration & Maintenance</h5>
+                    <p class="text-secondary small mb-3">
+                        Identifies units with minor to moderate defects where replacement parts and repair labor are economically viable.
+                    </p>
+                    <ul class="text-secondary small ps-3 mb-0">
+                        <li><strong>Component Diagnostics:</strong> Identifies battery degradation, cracked displays, thermal paste dry-out.</li>
+                        <li><strong>Economic Viability:</strong> Computes repair cost vs. replacement cost threshold (< 35%).</li>
+                        <li><strong>Life Extension:</strong> Restores an estimated +1.5 to +4.0 years of active operational life.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Recyclable -->
+            <div class="col-md-6" id="recycling">
+                <div class="p-4 rounded-3 border h-100" style="background-color: #f5fcff; border-color: #cff4fc !important;">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <span class="badge badge-recyclable px-3 py-2 fs-6"><i class="bi bi-recycle me-1"></i> RECYCLABLE</span>
+                    </div>
+                    <h5 class="fw-bold text-info text-dark mb-2">Certified Closed-Loop Recycling</h5>
+                    <p class="text-secondary small mb-3">
+                        For severely damaged, obsolete, or non-repairable units at the absolute end of their usable lifecycle.
+                    </p>
+                    <ul class="text-secondary small ps-3 mb-0">
+                        <li><strong>Hazard Mitigation:</strong> Safe isolation of lithium-ion batteries and toxic heavy metals.</li>
+                        <li><strong>Precious Metal Recovery:</strong> Smelting and separation of gold, silver, copper, and rare-earth magnets.</li>
+                        <li><strong>Certified Centers:</strong> Compliance with R2 and e-Stewards global environmental standards.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ready to analyze CTA -->
+    <div class="text-center">
+        <a href="{{ url_for('products.analyze') }}" class="btn btn-eco-primary btn-lg px-5 py-3 shadow">
+            <i class="bi bi-cpu-fill me-2"></i> Launch Product Analysis
+        </a>
+    </div>
+</div>
+{% endblock %}

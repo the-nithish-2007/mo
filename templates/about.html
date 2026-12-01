@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+
+{% block title %}About - Intelligent Product Life-Cycle Analysis & Sustainable Recommendation System Using SVM{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<section class="py-5 bg-white border-bottom">
+    <div class="container py-3">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <span class="badge bg-success bg-opacity-10 text-success fw-bold px-3 py-2 rounded-pill mb-2">
+                    Academic Capstone Documentation
+                </span>
+                <h1 class="display-6 fw-bold mb-2">About the Project</h1>
+                <p class="lead text-muted mb-0">
+                    Comprehensive overview of the problem, objectives, SVM machine learning methodology, and comparative architectural advantages.
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+                <a href="{{ url_for('products.analyze') }}" class="btn btn-eco-primary">
+                    <i class="bi bi-play-circle-fill me-1"></i> Try the System
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container py-5">
+    <!-- 1. Project Introduction & Problem Statement -->
+    <div class="row g-5 mb-5">
+        <div class="col-lg-6">
+            <div class="card card-modern p-4 h-100 border-0 shadow-sm">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="stat-icon stat-icon-green"><i class="bi bi-globe-americas"></i></div>
+                    <h4 class="fw-bold mb-0">Project Introduction</h4>
+                </div>
+                <p class="text-secondary leading-relaxed">
+                    The rapid acceleration of consumer electronics, household appliances, and lifestyle goods consumption has created an unsustainable linear <em>"take-make-dispose"</em> economic model. Consumers and recycling facilities lack automated, intelligent tools to diagnose the condition of end-of-use products and match them to optimal circular economy pathways.
+                </p>
+                <p class="text-secondary leading-relaxed mb-0">
+                    This project presents an <strong>Intelligent Product Life-Cycle Analysis and Sustainable Recommendation System</strong> powered by a supervised <strong>Support Vector Machine (SVM)</strong> classifier. The system evaluates multi-faceted product parameters (condition, wear, age, functional status, repairability, and economic value) to determine whether a product should be <strong>Reused</strong>, <strong>Repaired</strong>, <strong>Resold</strong>, or <strong>Recycled</strong>.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card card-modern p-4 h-100 border-0 shadow-sm">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="stat-icon stat-icon-gold"><i class="bi bi-exclamation-triangle-fill"></i></div>
+                    <h4 class="fw-bold mb-0">Problem Statement</h4>
+                </div>
+                <ul class="text-secondary leading-relaxed mb-0 ps-3">
+                    <li class="mb-2"><strong>Landfill Saturation:</strong> Billions of dollars in repairable or reusable electronics are dumped into municipal landfills each year, leaking hazardous heavy metals.</li>
+                    <li class="mb-2"><strong>Subjective Decision Making:</strong> Ordinary consumers lack technical knowledge to assess whether a damaged product is economically viable to repair or safely repurpose.</li>
+                    <li class="mb-2"><strong>Depreciation Asymmetry:</strong> Sellers struggle to determine fair market value for second-hand electronics, resulting in discarded working items.</li>
+                    <li><strong>Lack of Formal Audits:</strong> Organizations lack quantifiable sustainability metrics (CO2e offset, waste reduction potential) for disposed corporate hardware.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Project Objectives -->
+    <div class="card card-modern p-4 border-0 shadow-sm mb-5">
+        <div class="d-flex align-items-center gap-3 mb-4">
+            <div class="stat-icon stat-icon-blue"><i class="bi bi-bullseye"></i></div>
+            <h4 class="fw-bold mb-0">Project Objectives</h4>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-3 col-sm-6">
+                <div class="p-3 border rounded-3 bg-light h-100">
+                    <div class="fw-bold text-success mb-1">01. Machine Learning</div>
+                    <h6 class="fw-bold">Automated SVM Classification</h6>
+                    <p class="small text-muted mb-0">Train a high-accuracy Support Vector Classifier (RBF kernel) capable of segmenting products into four circular classes with calibrated probabilities.</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="p-3 border rounded-3 bg-light h-100">
+                    <div class="fw-bold text-primary mb-1">02. Recommendation</div>
+                    <h6 class="fw-bold">Dynamic Action Synthesis</h6>
+                    <p class="small text-muted mb-0">Generate context-specific maintenance protocols, repurposing ideas, resale estimations, and safe e-waste recycling directives.</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="p-3 border rounded-3 bg-light h-100">
+                    <div class="fw-bold text-warning mb-1">03. Impact Auditing</div>
+                    <h6 class="fw-bold">Sustainability Metrics</h6>
+                    <p class="small text-muted mb-0">Quantify Condition Score, Reusability, Repairability, Estimated Life Extension, Landfill Waste Reduction %, and Carbon Footprint Offsets.</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="p-3 border rounded-3 bg-light h-100">
+                    <div class="fw-bold text-info mb-1">04. Transparency</div>
+                    <h6 class="fw-bold">PDF Certification</h6>
+                    <p class="small text-muted mb-0">Provide automated, downloadable PDF sustainability reports with complete machine learning decision score audits.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Existing System vs Proposed System -->
+    <div class="card card-modern p-4 border-0 shadow-sm mb-5">
+        <h4 class="fw-bold mb-3"><i class="bi bi-table text-success me-2"></i> Comparative Analysis: Existing System vs. Proposed System</h4>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 20%;">Feature / Aspect</th>
+                        <th style="width: 40%; color: #dc3545;"><i class="bi bi-x-circle-fill me-1"></i> Conventional / Existing Approach</th>
+                        <th style="width: 40%; color: #198754;"><i class="bi bi-check-circle-fill me-1"></i> Proposed EcoCycle SVM System</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="fw-bold">Classification Method</td>
+                        <td class="text-muted">Manual inspection or rigid rule-based if-else scripts with zero adaptive learning.</td>
+                        <td class="fw-semibold text-success">Supervised Support Vector Machine (SVM) with high-dimensional non-linear RBF decision boundary.</td>
+                    </tr>
+                    <tr>
+                        <td class="fw-bold">Confidence Quantification</td>
+                        <td class="text-muted">Binary or guesswork; no insight into classification certainty.</td>
+                        <td class="fw-semibold text-success">Dual metric: Raw geometric decision score (distance to hyperplane) and Platt calibrated probability.</td>
+                    </tr>
+                    <tr>
+                        <td class="fw-bold">Recommendation Depth</td>
+                        <td class="text-muted">Generic advice (e.g. "Take to recycling") identical for all items.</td>
+                        <td class="fw-semibold text-success">Dynamic category-specific repair steps, alternative repurposing ideas, resale ranges, and certified e-waste methods.</td>
+                    </tr>
+                    <tr>
+                        <td class="fw-bold">Sustainability Scoring</td>
+                        <td class="text-muted">Absent or uncalibrated single number without environmental basis.</td>
+                        <td class="fw-semibold text-success">Multi-criteria index: Condition, Repairability, Reusability, Life Extension, and Avoided CO2e (kg).</td>
+                    </tr>
+                    <tr>
+                        <td class="fw-bold">Report Documentation</td>
+                        <td class="text-muted">Static web screenshots or manual spreadsheets.</td>
+                        <td class="fw-semibold text-success">Automated, publication-quality PDF sustainability reports generated via ReportLab.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 4. SVM Machine Learning Architecture -->
+    <div class="card card-modern p-4 border-0 shadow-sm mb-5" id="svm-model">
+        <div class="d-flex align-items-center gap-3 mb-4">
+            <div class="stat-icon stat-icon-green"><i class="bi bi-cpu"></i></div>
+            <div>
+                <h4 class="fw-bold mb-0">SVM Machine Learning Architecture & Formulation</h4>
+                <small class="text-muted">Theoretical foundation of the classification engine</small>
+            </div>
+        </div>
+
+        <div class="row g-4 align-items-center">
+            <div class="col-lg-6">
+                <h5 class="fw-bold mb-3">1. Hyperplane Separation & RBF Kernel</h5>
+                <p class="text-secondary small leading-relaxed">
+                    Support Vector Machines find an optimal separating hyperplane with maximum geometric margin $\frac{2}{||w||}$ between different classes. Because product degradation and economic depreciation are inherently non-linear, we employ the <strong>Radial Basis Function (RBF) kernel</strong>:
+                </p>
+                <div class="p-3 bg-light rounded-3 font-monospace small mb-3 border">
+                    K(x, x') = exp(-&gamma; ||x - x'||&sup2;), &nbsp; where &gamma; = 1 / (2 &sigma;&sup2;)
+                </div>
+                <p class="text-secondary small leading-relaxed">
+                    The RBF kernel projects the 17-dimensional input feature space (combining age, condition, damage, repairability, functional status, usage, price depreciation ratio, and one-hot category vectors) into an infinite-dimensional Hilbert space where complex lifecycle relationships become linearly separable.
+                </p>
+
+                <h5 class="fw-bold mb-2 mt-4">2. Decision Score vs. Calibrated Probability</h5>
+                <p class="text-secondary small leading-relaxed mb-0">
+                    The raw <strong>Decision Function Score</strong> measures the exact signed Euclidean distance of a sample vector $x$ from the separating hyperplane:
+                    <br/><code class="text-dark bg-light px-2 py-1 rounded">f(x) = &sum; &alpha;&lt;sub&gt;i&lt;/sub&gt; y&lt;sub&gt;i&lt;/sub&gt; K(x&lt;sub&gt;i&lt;/sub&gt;, x) + b</code>.
+                    <br/><br/>
+                    To provide human-interpretable percentages, we apply <strong>Platt Scaling</strong> via logistic sigmoid fitting:
+                    <br/><code class="text-dark bg-light px-2 py-1 rounded">P(y = 1 | x) = 1 / (1 + exp(A &middot; f(x) + B))</code>.
+                    Both values are reported side-by-side on every product analysis!
+                </p>
+            </div>
+
+            <div class="col-lg-6 text-center">
+                <div class="p-3 border rounded-3 bg-white shadow-sm">
+                    <h6 class="fw-bold mb-2 text-dark">SVM Model Confusion Matrix (Accuracy: 92.2%)</h6>
+                    <img src="{{ url_for('static', filename='images/confusion_matrix.png') }}" class="img-fluid rounded border" alt="SVM Confusion Matrix" style="max-height: 380px;">
+                    <div class="small text-muted mt-2">
+                        Evaluated across 500 test samples with Stratified Train-Test split.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. Technology Stack Grid -->
+    <div class="card card-modern p-4 border-0 shadow-sm">
+        <h4 class="fw-bold mb-4"><i class="bi bi-stack text-primary me-2"></i> Comprehensive Technology Stack</h4>
+        <div class="row g-3 text-center">
+            <div class="col-md-2 col-4">
+                <div class="p-3 border rounded-3 bg-light">
+                    <i class="bi bi-filetype-py fs-2 text-primary"></i>
+                    <div class="fw-bold mt-1 small">Python 3.12</div>
+                    <small class="text-muted">Core Backend</small>
+                </div>
+            </div>
+            <div class="col-md-2 col-4">
+                <div class="p-3 border rounded-3 bg-light">
+                    <i class="bi bi-server fs-2 text-dark"></i>
+                    <div class="fw-bold mt-1 small">Flask 3.1</div>
+                    <small class="text-muted">Web Framework</small>
+                </div>
+            </div>
+            <div class="col-md-2 col-4">
+                <div class="p-3 border rounded-3 bg-light">
+                    <i class="bi bi-cpu fs-2 text-success"></i>
+                    <div class="fw-bold mt-1 small">Scikit-learn</div>
+                    <small class="text-muted">SVM Classifier</small>
+                </div>
+            </div>
+            <div class="col-md-2 col-4">
+                <div class="p-3 border rounded-3 bg-light">
+                    <i class="bi bi-database fs-2 text-info"></i>
+                    <div class="fw-bold mt-1 small">SQLite 3</div>
+                    <small class="text-muted">Relational DB</small>
+                </div>
+            </div>
+            <div class="col-md-2 col-4">
+                <div class="p-3 border rounded-3 bg-light">
+                    <i class="bi bi-pie-chart-fill fs-2 text-warning"></i>
+                    <div class="fw-bold mt-1 small">Chart.js</div>
+                    <small class="text-muted">Visualizations</small>
+                </div>
+            </div>
+            <div class="col-md-2 col-4">
+                <div class="p-3 border rounded-3 bg-light">
+                    <i class="bi bi-file-earmark-pdf fs-2 text-danger"></i>
+                    <div class="fw-bold mt-1 small">ReportLab</div>
+                    <small class="text-muted">PDF Generation</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
